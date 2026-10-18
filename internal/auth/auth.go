@@ -299,8 +299,14 @@ func minecraftLogin(ctx context.Context, clientID string, tok msToken) (*Account
 			} `json:"xui"`
 		} `json:"DisplayClaims"`
 	}
+	// login.live.com tokens of title client IDs (the official launcher's, not a dashed UUID)
+	// are "t=" tickets; only Azure app tokens are "d=". The wrong prefix gets an empty 401.
+	ticket := "d=" + tok.AccessToken
+	if !strings.Contains(ClientID(clientID), "-") {
+		ticket = "t=" + tok.AccessToken
+	}
 	if err := postJSON(ctx, "https://user.auth.xboxlive.com/user/authenticate", map[string]any{
-		"Properties":   map[string]any{"AuthMethod": "RPS", "SiteName": "user.auth.xboxlive.com", "RpsTicket": "d=" + tok.AccessToken},
+		"Properties":   map[string]any{"AuthMethod": "RPS", "SiteName": "user.auth.xboxlive.com", "RpsTicket": ticket},
 		"RelyingParty": "http://auth.xboxlive.com", "TokenType": "JWT",
 	}, &xbl); err != nil {
 		return nil, fmt.Errorf("Xbox Live: %w", err)
