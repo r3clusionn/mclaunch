@@ -271,12 +271,44 @@ func Command(inst *instance.Instance, v *mojang.Version, java string, o *Options
 	// Mesa (radeonsi): threaded GL is a big win for Minecraft; a shader cache
 	// big enough for modpacks.
 	env = append(env, "mesa_glthread=true", "MESA_SHADER_CACHE_MAX_SIZE=4G")
+	env = append(env, vulkan8bitEnv(inst, java)...)
 	for k, val := range inst.Env {
 		env = append(env, k+"="+val)
 	}
 	cmd.Env = env
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	return cmd, nil
+}
+
+// xcb8bitShim gives one program the 32-bit visual on a depth-30 X screen (built from
+// ~/src/scripts/bin/xcb8bit.c; Thorium uses it too).
+const xcb8bitShim = "/usr/local/lib/xcb8bit.so"
+
+// vulkan8bitEnv: at X depth 30, Mesa offers a Vulkan window only the 10-bit swapchain
+// format, and Minecraft's Vulkan renderer accepts only 8-bit ones ("Could not find
+// compatible swapchain format"). With the shim the game window gets the 8-bit formats
+// too. Only for the Vulkan backend: OpenGL works at depth 30 as it is.
+func vulkan8bitEnv(inst *instance.Instance, java string) []string {
+	opts, err := os.ReadFile(filepath.Join(inst.GameDir(), "options.txt"))
+	if err != nil || !strings.Contains(string(opts), `preferredGraphicsBackend:"vulkan"`) || !exists(xcb8bitShim) {
+		return nil
+	}
+	exe, err := exec.LookPath(java)
+	if err == nil {
+		exe, err = filepath.EvalSymlinks(exe)
+	}
+	if err == nil {
+		exe, err = filepath.Abs(exe)
+	}
+	if err != nil {
+		return nil
+	}
+	preload := xcb8bitShim
+	if v := os.Getenv("LD_PRELOAD"); v != "" {
+		preload += ":" + v
+	}
+	// the shim compares XCB8BIT_EXE with /proc/self/exe, so only java itself is affected
+	return []string{"LD_PRELOAD=" + preload, "XCB8BIT_EXE=" + exe}
 }
 
 // ---- running -------------------------------------------------------------------
@@ -322,9 +354,25 @@ func Start(inst *instance.Instance, v *mojang.Version, java string, o *Options) 
 		return nil, err
 	}
 	logf.Close() // the game has its own copy
+	touchpadDWT(false)
 	inst.LastPlayed = time.Now()
 	inst.Save()
 	return cmd, nil
+}
+
+// touchpadDWT turns libinput's disable-while-typing off while a game runs (holding WASD
+// froze the touchpad, so the camera couldn't turn while walking) and back on after,
+// through mclaunch-dwt next to this binary (the supervisor has no X libraries).
+func touchpadDWT(on bool) {
+	exe, err := os.Executable()
+	if err != nil {
+		return
+	}
+	arg := "off"
+	if on {
+		arg = "on"
+	}
+	exec.Command(filepath.Join(filepath.Dir(exe), "mclaunch-dwt"), arg).Run()
 }
 
 // Result of a finished game.
@@ -337,6 +385,7 @@ type Result struct {
 // Finish records the play time and finds a crash report. Called after the
 // game exits (also from the supervisor).
 func Finish(inst *instance.Instance, started time.Time, exitCode int) Result {
+	touchpadDWT(true)
 	res := Result{ExitCode: exitCode, Seconds: int64(time.Since(started).Seconds())}
 	if cur, err := instance.Load(inst.ID); err == nil {
 		inst = cur

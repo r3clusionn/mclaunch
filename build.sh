@@ -32,6 +32,9 @@ echo "== libcups stand-in"
 gcc -O2 -march=native -shared -fPIC -Wl,-soname,libcups.so.2 -o "$DIST/libcups.so.2" appshell/cups-stub/cups_stub.c
 sh appshell/cups-stub/check-symbols.sh "$TP/cef/Release/libcef.so" "$DIST/libcups.so.2"
 
+echo "== touchpad helper"
+gcc -O2 -march=native -o "$DIST/mclaunch-dwt" appshell/dwt/dwt.c -lX11 -lXi
+
 echo "== CEF runtime"
 for f in "$TP"/cef/Release/* "$TP"/cef/Resources/*; do
 	case $(basename "$f") in chrome-sandbox) continue ;; esac

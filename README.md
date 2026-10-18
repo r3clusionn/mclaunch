@@ -2,7 +2,7 @@
 
 A Minecraft launcher for Linux in Go: instances, Fabric, Quilt, NeoForge and Forge, Modrinth mods and modpacks, imports of Prism Launcher instances, offline and Microsoft accounts. It downloads Mojang's own Java runtimes, so nothing has to be installed system-wide. It is made for one laptop (Ryzen AI 9 HX 475, Radeon 890M, 2880x1800 at 120 Hz, Gentoo with dwm). Its interface uses Seanime's design, in the same standalone window as [media-player](https://github.com/r3clusionn/media-player), and closes completely when the game starts. It sets Java, Mesa and the frame cap for the hardware and the power source.
 
-**Status:** working, version 1.0. Vanilla, Fabric, Quilt, NeoForge and Forge instances, a 244-mod NeoForge modpack and an imported Prism instance were all launched on the target laptop (see Verification). Microsoft sign-in uses the official Minecraft launcher's client ID (see Limits). The code is issued and the sign-in page works; finishing a sign-in hasn't been tested yet.
+**Status:** working, version 1.0. Vanilla, Fabric, Quilt, NeoForge and Forge instances, a 244-mod NeoForge modpack and an imported Prism instance were all launched on the target laptop (see Verification). Microsoft sign-in uses the official Minecraft launcher's client ID (see Limits). A full sign-in works with a real account.
 
 ![The mclaunch window at 2880x1800 in Seanime's dark design: an icon sidebar on the left; a hero banner showing a Minecraft screenshot behind "Continue playing: My Fabric World" with badges for Fabric 0.19.5, Minecraft 26.3 and 2 mods and a violet Play button; below it the Instances grid with cards for each instance, each showing a screenshot from that instance's game, its loader badge, version, mod count and play time](docs/images/library.png)
 
@@ -80,6 +80,9 @@ mclaunch import-mrpack pack.mrpack
 - **The window** is CEF rendering the React interface off-screen into an X11/EGL window (appshell). The Go program serves the interface and a JSON API on a random localhost port, with progress as server-sent events.
 - **When the game starts** the window closes, and the process replaces itself (`exec`) with `mclaunch-supervise`, a static Go binary without CEF. The game stays its child, so it waits with `wait4`.
 - **Accounts:** offline accounts use the game's own offline UUID (MD5 of `OfflinePlayer:<name>`). Microsoft accounts use a device code with the official launcher's client ID (`00000000402b5328`) at login.live.com, or an own Azure app ID at Azure AD. Then come Xbox Live, XSTS and Minecraft services. Tokens refresh before launching and are stored in `accounts.json` with mode 0600.
+- **Xbox Live ticket:** a token from the official client ID (a "title" ID, not a dashed Azure UUID) goes to Xbox Live as `RpsTicket: "t=<token>"`; only Azure app tokens take `d=`. The wrong prefix gets an empty HTTP 401.
+- **Touchpad while playing:** libinput's disable-while-typing is turned off for the touchpad while a game runs (holding WASD froze the touchpad, so the camera couldn't turn while walking) and turned back on when it exits, by `mclaunch-dwt`, a small C helper next to the binary (the supervisor has no X libraries). It only re-enables devices it turned off itself.
+- **Vulkan renderer at X depth 30:** Mesa offers a depth-30 window only a 10-bit swapchain format, and Minecraft 26.3's Vulkan backend wants 8-bit ones ("Could not find compatible swapchain format"). When `options.txt` has `preferredGraphicsBackend:"vulkan"` and `/usr/local/lib/xcb8bit.so` exists, Java starts with that shim (from the [scripts](https://github.com/r3clusionn/scripts) repo, also used for Thorium), which gives only the game window the 32-bit visual. OpenGL launches unchanged.
 
 ## Measurements
 
