@@ -110,7 +110,7 @@ export default function App() {
                 <div className="flex-1" />
                 <NavItem icon={SettingsIcon} label="Settings" active={page === "settings"} onClick={() => go("settings")} />
                 <button onClick={() => go("accounts")} title={defaultAccount ? defaultAccount.name : "No account"}
-                    className="mt-1 flex size-10 items-center justify-center rounded-full bg-gray-800 text-sm font-bold text-gray-300 ring-1 ring-white/10">
+                    className="mt-1 flex size-10 items-center justify-center rounded-full bg-gray-800 text-sm font-bold text-gray-300 ring-1 ring-white/10 transition hover:bg-gray-700 hover:text-white hover:ring-white/30">
                     {defaultAccount ? defaultAccount.name.slice(0, 1).toUpperCase() : <User className="size-5" />}
                 </button>
             </nav>
@@ -136,7 +136,8 @@ export default function App() {
 function NavItem({ icon: Icon, label, active, onClick }) {
     return (
         <button onClick={onClick} title={label}
-            className={cn("group relative flex size-11 items-center justify-center rounded-xl transition", active ? "bg-white/10 text-white" : "text-gray-400 hover:bg-white/5 hover:text-gray-100")}>
+            className={cn("group relative flex size-11 items-center justify-center rounded-xl transition",
+                active ? "bg-brand-500/25 text-white ring-1 ring-inset ring-brand-400/50" : "text-gray-400 hover:bg-white/15 hover:text-white")}>
             <Icon className="size-[22px]" />
             <span className="pointer-events-none absolute left-14 z-50 whitespace-nowrap rounded-md bg-gray-800 px-2 py-1 text-xs font-medium text-gray-100 opacity-0 shadow-lg ring-1 ring-white/10 transition group-hover:opacity-100">{label}</span>
         </button>
