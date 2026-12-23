@@ -4,7 +4,7 @@
 // player (player_stub.c). See appshell.h for how the pieces fit together.
 //
 // Build requirements: the CEF headers and libcef.so under third_party/ (a
-// symlink to ~/src/third_party, set up by build.sh), plus the system's X11,
+// symlink to ~/src/apps/third_party, set up by build.sh), plus the system's X11,
 // EGL, GLES and yyjson.
 package appshell
 

@@ -8,12 +8,12 @@
 #   --install   copy build/dist to ~/.local/opt/mclaunch (CEF stripped of its
 #               debug info) and link ~/.local/bin/mclaunch
 #
-# Needs ~/src/third_party (or THIRD_PARTY): cef/ (the CEF minimal build) and
+# Needs ~/src/apps/third_party (or THIRD_PARTY): cef/ (the CEF minimal build) and
 # runtime/ (Thorium's bundled libraries), as for media-player.
 set -eu
 cd "$(dirname "$0")"
 ROOT=$PWD
-TP=${THIRD_PARTY:-$HOME/src/third_party}
+TP=${THIRD_PARTY:-$HOME/src/apps/third_party}
 DIST=$ROOT/build/dist
 SKIP_WEB=0 INSTALL=0
 for a in "$@"; do

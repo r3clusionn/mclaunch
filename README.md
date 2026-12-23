@@ -26,7 +26,7 @@ A Minecraft launcher for Linux in Go: instances, Fabric, Quilt, NeoForge and For
 
 ## How to install
 
-Requires Go 1.27, Node.js 26 with npm, gcc, yyjson, and the X11 libraries with EGL/GLES. Linux with X11 only. The window is media-player's appshell (vendored in `internal/appshell`, without the video player), so the build needs the same `~/src/third_party` (or `$THIRD_PARTY`): `cef/` (CEF 154.0.34 minimal) and `runtime/` (NSS, NSPR, xkbcommon).
+Requires Go 1.27, Node.js 26 with npm, gcc, yyjson, and the X11 libraries with EGL/GLES. Linux with X11 only. The window is media-player's appshell (vendored in `internal/appshell`, without the video player), so the build needs the same `~/src/apps/third_party` (or `$THIRD_PARTY`): `cef/` (CEF 154.0.34 minimal) and `runtime/` (NSS, NSPR, xkbcommon).
 
 ```sh
 git clone https://github.com/r3clusionn/mclaunch

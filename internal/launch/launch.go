@@ -281,7 +281,7 @@ func Command(inst *instance.Instance, v *mojang.Version, java string, o *Options
 }
 
 // xcb8bitShim gives one program the 32-bit visual on a depth-30 X screen (built from
-// ~/src/scripts/bin/xcb8bit.c; Thorium uses it too).
+// ~/src/gentoo/scripts/bin/xcb8bit.c; Thorium uses it too).
 const xcb8bitShim = "/usr/local/lib/xcb8bit.so"
 
 // vulkan8bitEnv: at X depth 30, Mesa offers a Vulkan window only the 10-bit swapchain
